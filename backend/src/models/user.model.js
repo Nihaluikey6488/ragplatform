@@ -28,6 +28,11 @@ const userSchema = new mongoose.Schema(
       default: null,
       select: false,
     },
+    organization:{
+      type:mongoose.Schema.Types.ObjectId,
+      ref:"Organization",
+      required:true, 
+    }
   },
   { timestamps: true },
 );

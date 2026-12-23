@@ -7,6 +7,10 @@ import { config } from "./env.js";
  * @throws {Error} If MongoDB cannot be reached.
  */
 export async function connectDB() {
-  await mongoose.connect(config.mongoUri);
-  console.info("Connected to MongoDB");
+  try {
+    await mongoose.connect(config.mongoUri);
+    console.info("Connected to MongoDB");
+  } catch (error) {
+    console.log("Error in Connecting Mongodb");
+  }
 }

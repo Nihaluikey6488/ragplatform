@@ -16,6 +16,7 @@ import {
   verifyRefreshToken,
 } from "../utils/jwt.js";
 
+
 const refreshCookieName = "refreshToken";
 const refreshCookieOptions = Object.freeze({
   httpOnly: true,
