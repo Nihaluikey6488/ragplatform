@@ -118,9 +118,8 @@ export const registerOrganization = asyncHandler(async (req, res) => {
  * @returns {Promise<void>} Sends a success response with the access token.
  */
 
-export const loginOrganization = asyncHandler(async ( req,res) => {
+export const loginOrganization = asyncHandler(async (req, res) => {
   const { email, password } = req.body;
-  
 
   const organization = await findOrganizationByEmailWithPassword(email);
   if (!organization) {

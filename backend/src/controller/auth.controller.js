@@ -55,7 +55,10 @@ function toPublicUser(user) {
  * @throws {AppError} If the user cannot be updated.
  */
 async function issueTokenPair(res, user) {
-  const tokenSubject = { id: user._id.toString(), email: user.email };
+  const tokenSubject = { id: user._id.toString(),
+    organization:user.organization,
+    role:"user"
+   };
   const accessToken = signAccessToken(tokenSubject);
   const refreshToken = signRefreshToken(tokenSubject);
   const updatedUser = await updateRefreshToken(tokenSubject.id, refreshToken);
@@ -83,7 +86,7 @@ export const register = asyncHandler(async function register(req, res) {
     ]);
   }
 
-  const user = await createUser({ name, email, password });
+  const user = await createUser({ name, email, password,organization:req.organization.id});
   const { accessToken } = await issueTokenPair(res, user);
   return sendSuccess(res, 201, "Registration successful", {
     user: toPublicUser(user),

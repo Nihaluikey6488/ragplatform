@@ -6,7 +6,7 @@ import {
   refresh,
   register,
 } from "../controller/auth.controller.js";
-import { requireAuth } from "../middleware/auth.middleware.js";
+import { requireAuth,requireOrganizationAuth } from "../middleware/auth.middleware.js";
 import { validate } from "../middleware/validate.middleware.js";
 import {
   loginValidator,
@@ -33,6 +33,8 @@ router.post(
   registerOrganization,
 );
 router.post("/organization/login", loginValidator, validate, loginOrganization);
+
+router.post("/organization/user/register",requireOrganizationAuth,registerValidator,validate,register)
 
 /**
  * Authentication routes mounted beneath /api/v1/auth.
