@@ -1,4 +1,5 @@
 import multer from "multer";
+import { AppError } from "../utils/AppError.js";
 
 const MAX_DOCUMENTS = 2;
 const MAX_DOCUMENT_SIZE = 50 * 1024 * 1024;
