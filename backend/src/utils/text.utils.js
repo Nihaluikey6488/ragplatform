@@ -1,6 +1,5 @@
-import {PDFParse} from "pdf-parse"
-import { RecursiveCharacterTextSplitter } from "langchain"
-
+import { PDFParse } from "pdf-parse";
+import { RecursiveCharacterTextSplitter } from "langchain";
 
 /**
  * @name extractTextFromPDF
@@ -9,15 +8,13 @@ import { RecursiveCharacterTextSplitter } from "langchain"
  * @returns {Promise<string>} The extracted text content.
  */
 
-export const  extractTextFromPDF=async(fileBuffer)=>{
-    const parser=new PDFParse({data:fileBuffer})
-    const result=await parser.getText()
-    parser.destroy()
+export const extractTextFromPDF = async (fileBuffer) => {
+  const parser = new PDFParse({ data: fileBuffer });
+  const result = await parser.getText();
+  parser.destroy();
 
-    return result.text
-
-}
-
+  return result.text;
+};
 
 /**
  * @name splitTextIntoChunks
@@ -28,15 +25,13 @@ export const  extractTextFromPDF=async(fileBuffer)=>{
  * @returns {Promise<string[]>} The array of text chunks.
  */
 
+export const splitTextIntoChunks = async (text, chunkSize, chunkOverlap) => {
+  const splitter = new RecursiveCharacterTextSplitter({
+    chunkSize,
+    chunkOverlap,
+  });
 
-export const splitTextIntoChunks=async(text,chunkSize,chunkOverlap)=>{
-    const splitter=new RecursiveCharacterTextSplitter({
-        chunkSize,
-        chunkOverlap
-    })
+  const chunks = await splitter.splitText(text);
 
-    const chunks=await splitter.splitText(text)
-
-    return chunks
-
-}
+  return chunks;
+};
