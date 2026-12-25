@@ -28,10 +28,10 @@ function loadConfig() {
   const accessTokenSecret = required("ACCESS_TOKEN_SECRET");
   const refreshTokenSecret = required("REFRESH_TOKEN_SECRET");
   const COHERE_API_KEY = required("COHERE_API_KEY");
-  const AWS_ACCESS_KEY_ID = required(" AWS_ACCESS_KEY_ID");
+  const AWS_ACCESS_KEY_ID = required("AWS_ACCESS_KEY_ID");
   const AWS_SECRET_ACCESS_KEY = required("AWS_SECRET_ACCESS_KEY");
   const AWS_REGION = required("AWS_REGION");
-  const AWS_S3_BUCKET = required("AWS_S3_BUCKET ");
+  const AWS_S3_BUCKET = required("AWS_S3_BUCKET");
 
   if (!Number.isInteger(port) || port < 1 || port > 65535) {
     throw new Error("PORT must be an integer between 1 and 65535");
