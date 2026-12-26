@@ -28,6 +28,7 @@ function loadConfig() {
   const accessTokenSecret = required("ACCESS_TOKEN_SECRET");
   const refreshTokenSecret = required("REFRESH_TOKEN_SECRET");
   const COHERE_API_KEY = required("COHERE_API_KEY");
+  const GROQ_API_KEY = required("GROQ_API_KEY");
   const AWS_ACCESS_KEY_ID = required("AWS_ACCESS_KEY_ID");
   const AWS_SECRET_ACCESS_KEY = required("AWS_SECRET_ACCESS_KEY");
   const AWS_REGION = required("AWS_REGION");
@@ -57,6 +58,7 @@ function loadConfig() {
     AWS_REGION,
     AWS_S3_BUCKET,
     AWS_SECRET_ACCESS_KEY,
+    GROQ_API_KEY
   });
 }
 
