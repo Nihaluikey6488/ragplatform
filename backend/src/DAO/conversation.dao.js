@@ -11,7 +11,7 @@ export async function getConversationByIdAndOrganization(
   conversationId,
   organizationId,
 ) {
-  const conversation = await Conversation.findOne({
+  let  conversation = await Conversation.findOne({
     _id: conversationId,
     organization: organizationId,
   });
@@ -28,7 +28,7 @@ export async function getConversationByIdAndOrganization(
  */
 
 export async function createConversation(title, organizationId, user) {
-  console.log("create Converation function")
+
   const conversation = new Conversation({
     title,
     organization: organizationId,

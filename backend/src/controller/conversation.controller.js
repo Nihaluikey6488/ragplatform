@@ -34,14 +34,14 @@ export async function getConversationHistory({
   user,
   userMessage,
 }) {
-  // console.log("User:",user)
+  
 
-  const conversation = await getConversationByIdAndOrganization(
+  let conversation = await getConversationByIdAndOrganization(
     conversationId,
     organizationId,
   );
 
-  // p
+
 
   if (conversation) {
     return {
@@ -54,9 +54,9 @@ export async function getConversationHistory({
   }
 
   const title = await getTitle(userMessage);
-  //
+  
 
-  // console.log("New Conversation:", user);
+
   conversation = await createConversation(title, organizationId, user);
 
   return {
@@ -71,7 +71,8 @@ export const handleMessageController = asyncHandler(async (req, res) => {
   res.setHeader("Connection", "keep-alive");
 
   const user = req.user;
-  // console.log("User:",user)
+  
+ 
   const { message, conversation } = req.body;
 
   const conversationData = await getConversationHistory({
@@ -81,7 +82,7 @@ export const handleMessageController = asyncHandler(async (req, res) => {
     userMessage: message,
   });
 
-  // console.log("Conversation Data:",conversationData)
+
 
   const userLatestMessage = await createHumanMessage({
     conversationId: conversationData.conversation._id,
@@ -108,7 +109,7 @@ export const handleMessageController = asyncHandler(async (req, res) => {
   const vector = await getVector(message);
 
   const hybridResult = await getRagResultForOrganization(
-    user.organizationId,
+    user.organization,
     vector,
     ragQuery,
   );
