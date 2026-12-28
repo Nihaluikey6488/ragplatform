@@ -1,5 +1,5 @@
 import { ChatGroq } from "@langchain/groq";
-import { createAgent, HumanMessage,AIMessage,ToolMessage } from "langchain";
+import { createAgent, HumanMessage, AIMessage, ToolMessage } from "langchain";
 import { config } from "../../../config/env.js";
 import * as z from "zod";
 
@@ -29,7 +29,6 @@ const ragQueryAgent = createAgent({
     `,
 });
 
-
 /**
  * @function
  * @name getRagQuery
@@ -37,21 +36,25 @@ const ragQueryAgent = createAgent({
  * @returns {Promise<string>} The generated query for the RAG based on the last 7 messages.
  */
 
+export async function getRagQuery(conversationHistory) {
+  if (conversationHistory.length === 1) {
+    return conversationHistory[0] instanceof HumanMessage
+      ? conversationHistory[0].text
+      : "";
+  }
 
+  const last7messages = conversationHistory
+    .filter(
+      (msg) =>
+        msg instanceof HumanMessage ||
+        msg instanceof AIMessage ||
+        msg instanceof ToolMessage,
+    )
+    .slice(-7);
 
+  const response = await ragQueryAgent.invoke({
+    messages: last7messages,
+  });
 
-export async function getRagQuery(conversationHistory){
-
-    if(conversationHistory.length===1){
-        return conversationHistory[0] instanceof HumanMessage ? conversationHistory[0].text:""
-    }
-
-    const last7messages=conversationHistory.reverse().filter(msg=>((msg instanceof HumanMessage)||(msg instanceof AIMessage)||(msg instanceof ToolMessage) )).slice(0,7).reverse()
-
-    const response=await ragQueryAgent.invoke({
-        messages:last7messages
-    })
-
-    return response.structuredResponse.query
-    
+  return response.structuredResponse.query;
 }

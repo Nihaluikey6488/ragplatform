@@ -11,13 +11,14 @@ import {
 import {
   getMessagesByConversationAndOrganization,
   createHumanMessage,
+  createAIMessage,
 } from "../DAO/messages.dao.js";
 import { HumanMessage, AIMessage } from "langchain";
 import { getVector } from "../services/ai/embedding.js";
 import { rerankResults } from "../services/ai/rerank.js";
 import { Document } from "@langchain/core/documents";
 import { getRagResultForOrganization } from "../DAO/chunk.dao.js";
-
+import graph from "../services/ai/graph/main.graph.js";
 /**
  * @function getConversationHistory
  * @param {Object} params
@@ -34,14 +35,10 @@ export async function getConversationHistory({
   user,
   userMessage,
 }) {
-  
-
   let conversation = await getConversationByIdAndOrganization(
     conversationId,
     organizationId,
   );
-
-
 
   if (conversation) {
     return {
@@ -54,8 +51,6 @@ export async function getConversationHistory({
   }
 
   const title = await getTitle(userMessage);
-  
-
 
   conversation = await createConversation(title, organizationId, user);
 
@@ -71,8 +66,7 @@ export const handleMessageController = asyncHandler(async (req, res) => {
   res.setHeader("Connection", "keep-alive");
 
   const user = req.user;
-  
- 
+
   const { message, conversation } = req.body;
 
   const conversationData = await getConversationHistory({
@@ -81,8 +75,6 @@ export const handleMessageController = asyncHandler(async (req, res) => {
     user: user.id,
     userMessage: message,
   });
-
-
 
   const userLatestMessage = await createHumanMessage({
     conversationId: conversationData.conversation._id,
@@ -130,5 +122,39 @@ export const handleMessageController = asyncHandler(async (req, res) => {
     4,
   );
 
-  console.log(rerankedResult);
+  // console.log(rerankedResult);
+  history.pop();
+
+  const userMessage = new HumanMessage(`
+        <documents>
+        ${rerankedResult
+          .map(
+            (doc) =>
+              `<document id="${doc.id}" score="${doc.score}">
+            ${doc.pageContent}
+            </document>`,
+          )
+          .join("\n")}
+        </documents>
+
+        <question>
+        ${message}
+        </question>
+        `);
+  console.log("Invoking graph with user message");
+
+  const response = await graph.invoke({
+    messages: [...history, userMessage],
+    onToken: (token) => {
+      res.write(`data:${token}\n\n`);
+    },
+  });
+
+  res.end();
+
+  await createAIMessage({
+    conversationId: conversationData.conversation._id,
+    organizationId: user.organization,
+    content: response.messages[response.messages.length - 1].content,
+  });
 });
