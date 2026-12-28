@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { conversationValidator } from "../validators/conversation.validator";
+import { conversationValidator } from "../validators/conversation.validator.js";
 import { validate } from "../middleware/validate.middleware.js";
 import { requireAuth } from "../middleware/auth.middleware.js";
 const router = Router();
