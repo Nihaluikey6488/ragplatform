@@ -2,16 +2,15 @@ import mongoose from "mongoose";
 import { connectDB } from "../config/db.js";
 import { indexes } from "../models/chunk.model.js";
 
-
 try {
-    await connectDB();
+  await connectDB();
 
-const chunk = mongoose.connection.collection("chunks");
+  const chunk = mongoose.connection.collection("chunks");
 
-for (const index of indexes) {
-  await chunk.createSearchIndex(index);
-  console.log(`Created search index :${index.name}`);
-}
+  for (const index of indexes) {
+    await chunk.createSearchIndex(index);
+    console.log(`Created search index :${index.name}`);
+  }
 } catch (error) {
   console.error("Index creation failed:", error);
 } finally {

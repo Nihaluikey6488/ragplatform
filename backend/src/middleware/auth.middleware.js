@@ -23,6 +23,7 @@ export const requireAuth = asyncHandler(
     }
 
     req.user = payload;
+    // console.log("user:",req.user)
     next();
   },
 );

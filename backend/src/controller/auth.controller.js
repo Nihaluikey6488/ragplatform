@@ -16,7 +16,6 @@ import {
   verifyRefreshToken,
 } from "../utils/jwt.js";
 
-
 const refreshCookieName = "refreshToken";
 const refreshCookieOptions = Object.freeze({
   httpOnly: true,
@@ -44,6 +43,7 @@ function toPublicUser(user) {
     email: user.email,
     createdAt: user.createdAt,
     updatedAt: user.updatedAt,
+    organization:user.organization
   };
 }
 
@@ -55,10 +55,11 @@ function toPublicUser(user) {
  * @throws {AppError} If the user cannot be updated.
  */
 async function issueTokenPair(res, user) {
-  const tokenSubject = { id: user._id.toString(),
-    organization:user.organization,
-    role:"user"
-   };
+  const tokenSubject = {
+    id: user._id.toString(),
+    organization: user.organization,
+    role: "user",
+  };
   const accessToken = signAccessToken(tokenSubject);
   const refreshToken = signRefreshToken(tokenSubject);
   const updatedUser = await updateRefreshToken(tokenSubject.id, refreshToken);
@@ -86,7 +87,12 @@ export const register = asyncHandler(async function register(req, res) {
     ]);
   }
 
-  const user = await createUser({ name, email, password,organization:req.organization.id});
+  const user = await createUser({
+    name,
+    email,
+    password,
+    organization: req.organization.id,
+  });
   const { accessToken } = await issueTokenPair(res, user);
   return sendSuccess(res, 201, "Registration successful", {
     user: toPublicUser(user),

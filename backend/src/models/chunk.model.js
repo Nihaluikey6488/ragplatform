@@ -21,7 +21,6 @@ const chunkSchema = new mongoose.Schema({
   },
 });
 
-
 export const indexes = [
   {
     name: "chunk_embedding_index",

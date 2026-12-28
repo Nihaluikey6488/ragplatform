@@ -1,4 +1,5 @@
-const { default: mongoose } = require("mongoose");
+import mongoose from "mongoose";
+
 
 const messageSchema = new mongoose.Schema(
   {
@@ -29,6 +30,6 @@ const messageSchema = new mongoose.Schema(
 
 messageSchema.index({ Organization: 1, conversation: 1 });
 
-const Message = mongoose.Model("Message", messageSchema);
+const Message = mongoose.model("Message", messageSchema);
 
 export default Message;

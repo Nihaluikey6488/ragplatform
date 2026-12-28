@@ -28,6 +28,7 @@ export async function getConversationByIdAndOrganization(
  */
 
 export async function createConversation(title, organizationId, user) {
+  console.log("create Converation function")
   const conversation = new Conversation({
     title,
     organization: organizationId,

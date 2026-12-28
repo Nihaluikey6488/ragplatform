@@ -13,6 +13,10 @@ import {
   createHumanMessage,
 } from "../DAO/messages.dao.js";
 import { HumanMessage, AIMessage } from "langchain";
+import { getVector } from "../services/ai/embedding.js";
+import { rerankResults } from "../services/ai/rerank.js";
+import { Document } from "@langchain/core/documents";
+import { getRagResultForOrganization } from "../DAO/chunk.dao.js";
 
 /**
  * @function getConversationHistory
@@ -30,10 +34,14 @@ export async function getConversationHistory({
   user,
   userMessage,
 }) {
+  // console.log("User:",user)
+
   const conversation = await getConversationByIdAndOrganization(
     conversationId,
     organizationId,
   );
+
+  // p
 
   if (conversation) {
     return {
@@ -46,7 +54,10 @@ export async function getConversationHistory({
   }
 
   const title = await getTitle(userMessage);
-  conversation = await createConversation(title, user, conversationId);
+  //
+
+  // console.log("New Conversation:", user);
+  conversation = await createConversation(title, organizationId, user);
 
   return {
     conversation,
@@ -60,6 +71,7 @@ export const handleMessageController = asyncHandler(async (req, res) => {
   res.setHeader("Connection", "keep-alive");
 
   const user = req.user;
+  // console.log("User:",user)
   const { message, conversation } = req.body;
 
   const conversationData = await getConversationHistory({
@@ -68,6 +80,8 @@ export const handleMessageController = asyncHandler(async (req, res) => {
     user: user.id,
     userMessage: message,
   });
+
+  // console.log("Conversation Data:",conversationData)
 
   const userLatestMessage = await createHumanMessage({
     conversationId: conversationData.conversation._id,
@@ -89,5 +103,31 @@ export const handleMessageController = asyncHandler(async (req, res) => {
     })
     .filter((msg) => msg !== null);
 
-  const ragquery = await getRagQuery(history);
+  const ragQuery = await getRagQuery(history);
+
+  const vector = await getVector(message);
+
+  const hybridResult = await getRagResultForOrganization(
+    user.organizationId,
+    vector,
+    ragQuery,
+  );
+
+  const rerankedResult = await rerankResults(
+    hybridResult.map((doc) => {
+      return new Document({
+        id: doc.documentId,
+        pageContent: doc.content,
+        metadata: {
+          organization: doc.organization,
+          documentId: doc.documentId,
+          score: doc.score,
+        },
+      });
+    }),
+    ragQuery,
+    4,
+  );
+
+  console.log(rerankedResult);
 });

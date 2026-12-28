@@ -1,10 +1,10 @@
 import { ChatGroq } from "@langchain/groq";
 import { createAgent, HumanMessage,AIMessage,ToolMessage } from "langchain";
-import { config, congif } from "../../../config/env.js";
+import { config } from "../../../config/env.js";
 import * as z from "zod";
 
 const model = new ChatGroq({
-  model: "qwen/qwen3.8-27b",
+  model: "openai/gpt-oss-120b",
   apiKey: config.GROQ_API_KEY,
 });
 

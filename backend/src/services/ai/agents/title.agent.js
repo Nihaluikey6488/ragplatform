@@ -1,6 +1,6 @@
 import { ChatGroq } from "@langchain/groq";
 import { createAgent, HumanMessage } from "langchain";
-import { config, congif } from "../../../config/env.js";
+import { config } from "../../../config/env.js";
 import * as z from "zod";
 
 const model = new ChatGroq({
