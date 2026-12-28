@@ -7,6 +7,7 @@ import { getTitle } from "../services/ai/agents/title.agent.js";
 import {
   getConversationByIdAndOrganization,
   createConversation,
+  getAllConversationsByUser,
 } from "../DAO/conversation.dao.js";
 import {
   getMessagesByConversationAndOrganization,
@@ -158,3 +159,26 @@ export const handleMessageController = asyncHandler(async (req, res) => {
     content: response.messages[response.messages.length - 1].content,
   });
 });
+
+export const getAllConversationsController = asyncHandler(async (req, res) => {
+  const user = req.user;
+
+  const conversations = await getAllConversationsByUser(user.id);
+
+  sendSuccess(res, 200, "Conversations retrieved successfully", {
+    conversations,
+  });
+});
+
+
+export const getConversationMessagesController =asyncHandler(async(req,res)=>{
+  const user=req.user
+  const conversationId =req.params.id
+
+  const messages=await getMessagesByConversationAndOrganization(conversationId,user.organization)
+
+
+  sendSuccess(res,200,"Messages  retrieved successfully",{
+    messages:messages.filter(msg=>msg.role==="user" || msg.role==="assistant" && msg.content!=="")
+  })
+})

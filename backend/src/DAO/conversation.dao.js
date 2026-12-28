@@ -39,3 +39,16 @@ export async function createConversation(title, organizationId, user) {
 
   return conversation;
 }
+
+
+/**
+ * @function getAllConversationsByUser
+ * @param {String} user
+ * @description Get all conversations for the given user
+ */
+
+
+export async function getAllConversationsByUser(user){
+  const conversations=await Conversation.find({user})
+  return conversations
+}
